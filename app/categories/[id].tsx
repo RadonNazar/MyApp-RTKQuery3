@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { useSelector } from 'react-redux';
 
 import { CustomButton } from '@/components/ui/custom-button';
 import { CustomInput } from '@/components/ui/custom-input';
@@ -9,6 +10,7 @@ import {
   useGetCategoriesQuery,
   useUpdateCategoryMutation,
 } from '@/store/categoriesApi';
+import { RootState } from '@/store';
 import {
   CategoryFormErrors,
   CategoryFormValues,
@@ -27,6 +29,7 @@ export default function EditCategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const categoryId = Number(id);
+  const user = useSelector((state: RootState) => state.auth.user);
 
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
   const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
@@ -47,6 +50,10 @@ export default function EditCategoryScreen() {
       setInitialized(true);
     }
   }, [category, initialized]);
+
+  if (!user) {
+    return <Redirect href="/login" />;
+  }
 
   const handleChange = (field: keyof CategoryFormValues) => (value: string) => {
     setValues((current) => ({

@@ -4,6 +4,7 @@
     "firstName": "Anna",
     "lastName": "Melnyk",
     "email": "anna.melnyk@example.com",
+    "password": "anna1234",
     "sourceImage": "anna.jpg"
   },
   {
@@ -11,6 +12,7 @@
     "firstName": "Maksym",
     "lastName": "Kovalenko",
     "email": "maksym.kovalenko@example.com",
+    "password": "maksym1234",
     "sourceImage": "maksym.jpg"
   },
   {
@@ -18,6 +20,7 @@
     "firstName": "Olena",
     "lastName": "Bondar",
     "email": "olena.bondar@example.com",
+    "password": "olena1234",
     "sourceImage": "olena.jpg"
   },
   {
@@ -25,6 +28,7 @@
     "firstName": "Taras",
     "lastName": "Shevchuk",
     "email": "taras.shevchuk@example.com",
+    "password": "taras1234",
     "sourceImage": "taras.jpg"
   }
 ]

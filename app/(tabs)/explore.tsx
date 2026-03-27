@@ -25,7 +25,7 @@ export default function CreateCategoryScreen() {
   const [successMessage, setSuccessMessage] = useState('');
   const [createCategory, { isLoading }] = useCreateCategoryMutation();
 
-  const handleChange = (field: keyof FormValues) => (value: string) => {
+  const handleChange = (field: keyof CategoryFormValues) => (value: string) => {
     setValues((current) => ({
       ...current,
       [field]: value,
@@ -39,7 +39,7 @@ export default function CreateCategoryScreen() {
     setSuccessMessage('');
   };
 
-  const handleBlur = (field: keyof FormValues) => () => {
+  const handleBlur = (field: keyof CategoryFormValues) => () => {
     const validationMessage =
       field === 'name' ? validateName(values.name) : validateImageUrl(values.imageUrl);
 

@@ -15,6 +15,7 @@ public class UserRepository
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
+                Password = user.Password,
                 ImageUrl = user.ImageUrl,
             })
             .ToList();
@@ -29,6 +30,7 @@ public class UserRepository
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
+                Password = user.Password,
                 ImageUrl = user.ImageUrl,
             })
             .ToList();

@@ -16,6 +16,7 @@ public class UserService
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
+            Password = user.Password,
             ImageUrl = user.ImageUrl,
         }));
     }
@@ -33,6 +34,36 @@ public class UserService
                 ImageUrl = BuildImageUrl(user.ImageUrl, baseUrl),
             })
             .ToList();
+    }
+
+    public LoginResultDto? Login(string email, string password, string baseUrl)
+    {
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var normalizedPassword = password.Trim();
+
+        var user = _repository
+            .GetUsers()
+            .FirstOrDefault(item =>
+                item.Email.Equals(normalizedEmail, StringComparison.OrdinalIgnoreCase) &&
+                item.Password == normalizedPassword);
+
+        if (user is null)
+        {
+            return null;
+        }
+
+        return new LoginResultDto
+        {
+            Message = "Вхід виконано успішно.",
+            User = new UserDto
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                ImageUrl = BuildImageUrl(user.ImageUrl, baseUrl),
+            },
+        };
     }
 
     private static string BuildImageUrl(string imageUrl, string baseUrl)

@@ -69,6 +69,7 @@ public static class UserSeedService
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
+                Password = user.Password,
                 ImageUrl = $"/images/users/{outputFileName}",
             });
         }

@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import type { AuthUser } from './auth-slice';
 
 export type Category = {
   id: number;
@@ -15,6 +16,16 @@ export type UpdateCategoryPayload = {
   id: number;
   name: string;
   imageUrl?: string;
+};
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type LoginResponse = {
+  message: string;
+  user: AuthUser;
 };
 
 const API_BASE_URL =
@@ -79,6 +90,14 @@ export const categoriesApi = createApi({
         { type: 'Categories', id: 'LIST' },
       ],
     }),
+
+    login: builder.mutation<LoginResponse, LoginPayload>({
+      query: (body) => ({
+        url: '/auth/login',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -87,4 +106,5 @@ export const {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
+  useLoginMutation,
 } = categoriesApi;
