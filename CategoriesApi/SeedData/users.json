@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "firstName": "Anna",
+    "lastName": "Melnyk",
+    "email": "anna.melnyk@example.com",
+    "sourceImage": "anna.jpg"
+  },
+  {
+    "id": 2,
+    "firstName": "Maksym",
+    "lastName": "Kovalenko",
+    "email": "maksym.kovalenko@example.com",
+    "sourceImage": "maksym.jpg"
+  },
+  {
+    "id": 3,
+    "firstName": "Olena",
+    "lastName": "Bondar",
+    "email": "olena.bondar@example.com",
+    "sourceImage": "olena.jpg"
+  },
+  {
+    "id": 4,
+    "firstName": "Taras",
+    "lastName": "Shevchuk",
+    "email": "taras.shevchuk@example.com",
+    "sourceImage": "taras.jpg"
+  }
+]

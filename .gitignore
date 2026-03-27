@@ -47,3 +47,6 @@ bin/
 obj/
 *.user
 *.suo
+
+# generated user images
+CategoriesApi/wwwroot/images/users/

@@ -1,3 +1,5 @@
+using CategoriesApi.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Swagger
@@ -31,6 +33,8 @@ app.UseCors("DevCors");
 
 // щоб працювали фото: /images/...
 app.UseStaticFiles();
+
+await UserSeedService.SeedAsync(app.Environment);
 
 // ТУТ підключаємо контролери
 app.MapControllers();
