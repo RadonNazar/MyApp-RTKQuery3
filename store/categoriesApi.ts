@@ -23,7 +23,7 @@ export type LoginPayload = {
   password: string;
 };
 
-export type LoginResponse = {
+export type AuthResponse = {
   message: string;
   user: AuthUser;
 };
@@ -91,9 +91,17 @@ export const categoriesApi = createApi({
       ],
     }),
 
-    login: builder.mutation<LoginResponse, LoginPayload>({
+    login: builder.mutation<AuthResponse, LoginPayload>({
       query: (body) => ({
         url: '/auth/login',
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    register: builder.mutation<AuthResponse, FormData>({
+      query: (body) => ({
+        url: '/auth/register',
         method: 'POST',
         body,
       }),
@@ -107,4 +115,5 @@ export const {
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
   useLoginMutation,
+  useRegisterMutation,
 } = categoriesApi;

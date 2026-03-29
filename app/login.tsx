@@ -1,7 +1,7 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { CustomButton } from '@/components/ui/custom-button';
@@ -164,6 +164,13 @@ export default function LoginScreen() {
             onPress={handleSubmit}
             loading={isLoading}
           />
+
+          <View className="mt-5 items-center">
+            <Text className="text-sm text-zinc-400">Ще не маєте акаунта?</Text>
+            <Pressable onPress={() => router.push('/register')} className="mt-2">
+              <Text className="text-base font-semibold text-emerald-400">Створити акаунт</Text>
+            </Pressable>
+          </View>
 
           <View className="mt-6 rounded-2xl border border-zinc-800 bg-black/40 p-4">
             <Text className="text-sm font-semibold uppercase tracking-[1px] text-zinc-500">
