@@ -1,108 +1,167 @@
-import { useState } from 'react';
-import { FlatList, Text, View, Pressable } from 'react-native';
-import { router } from 'expo-router';
-import { Image } from 'expo-image';
-import { useDispatch, useSelector } from 'react-redux';
+import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { useSelector } from 'react-redux';
 
-import {
-  useGetCategoriesQuery,
-  useDeleteCategoryMutation,
-} from '@/store/categoriesApi';
-
-import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { useAppLocale } from '@/constants/localization';
+import { ProfileAvatar } from '@/components/ui/profile-avatar';
 import { RootState } from '@/store';
-import { logout } from '@/store/auth-slice';
+import { useGetCategoriesQuery } from '@/store/categoriesApi';
 
 export default function HomeScreen() {
-  const dispatch = useDispatch();
-  const user = useSelector((state: RootState) => state.auth.user);
-  const { data: categories = [], isLoading } = useGetCategoriesQuery();
-  const [deleteCategory, { isLoading: isDeleting }] =
-    useDeleteCategoryMutation();
+  const { data: categories = [], isLoading, isError, refetch } = useGetCategoriesQuery();
+  const { copy, palette } = useAppLocale();
+  const storedUser = useSelector((state: RootState) => state.user.profile);
 
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [modalVisible, setModalVisible] = useState(false);
-
-  function openModal(id: number) {
-    setSelectedId(id);
-    setModalVisible(true);
-  }
-
-  function closeModal() {
-    setModalVisible(false);
-    setSelectedId(null);
-  }
-
-  async function handleDelete() {
-    if (!selectedId) return;
-
-    try {
-      await deleteCategory(selectedId).unwrap();
-      closeModal();
-    } catch (e) {
-      console.log(e);
-    }
-  }
-
-  if (isLoading) {
-    return (
-      <View className="flex-1 justify-center items-center bg-black">
-        <Text className="text-white">Loading...</Text>
-      </View>
-    );
-  }
+  const textPrimary = palette.textPrimary;
+  const textSecondary = palette.textSecondary;
+  const textMuted = palette.textMuted;
 
   return (
-    <View className="flex-1 bg-black p-4">
-      {user ? (
-        <View className="mb-6 flex-row items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-          <View className="flex-row items-center">
-            <Image
-              source={{ uri: user.imageUrl }}
-              style={{ width: 52, height: 52, borderRadius: 999 }}
-              contentFit="cover"
-            />
+    <FlatList
+      data={categories}
+      keyExtractor={(item) => String(item.id)}
+      className="flex-1"
+      contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 36 }}
+      refreshControl={
+        <RefreshControl
+          refreshing={isLoading}
+          onRefresh={refetch}
+          tintColor={palette.accent}
+          colors={[palette.accent]}
+        />
+      }
+      ListHeaderComponent={
+        <View>
+          <View
+            className="rounded-[30px] border p-6"
+            style={{ backgroundColor: palette.panelBg, borderColor: palette.panelBorder }}>
+            <View className="flex-row items-center justify-between">
+              <View
+                className="rounded-full px-4 py-2"
+                style={{ backgroundColor: palette.badgeBg }}>
+                <Text className="text-xs font-semibold uppercase tracking-[1.2px]" style={{ color: palette.badgeText }}>
+                  {copy.home.localeCaption}: {copy.localeLabel}
+                </Text>
+              </View>
+              <View className="h-3 w-16 rounded-full" style={{ backgroundColor: palette.accent }} />
+            </View>
 
-            <View className="ml-3">
-              <Text className="text-lg font-semibold text-white">
-                {user.firstName} {user.lastName}
+            <Text className="mt-5 text-3xl font-bold" style={{ color: textPrimary }}>
+              {copy.home.title}
+            </Text>
+            <Text className="mt-3 text-base leading-6" style={{ color: textSecondary }}>
+              {copy.home.subtitle}
+            </Text>
+
+          <View
+            className="mt-6 rounded-[24px] border p-4"
+            style={{
+              backgroundColor: palette.secondaryPanelBg,
+              borderColor: palette.secondaryPanelBorder,
+              }}>
+              <Text className="text-sm font-semibold uppercase tracking-[1px]" style={{ color: palette.accent }}>
+                {copy.home.noteTitle}
               </Text>
-              <Text className="text-sm text-zinc-400">{user.email}</Text>
+              <Text className="mt-3 text-sm leading-6" style={{ color: textSecondary }}>
+                {copy.home.noteBody}
+              </Text>
+              <Text className="mt-3 text-sm font-medium" style={{ color: textMuted }}>
+                {copy.home.styleCaption}
+              </Text>
             </View>
           </View>
 
-          <Pressable onPress={() => dispatch(logout())}>
-            <Text className="font-semibold text-rose-400">Вийти</Text>
-          </Pressable>
+          <View
+            className="mt-4 rounded-[26px] border p-5"
+            style={{ backgroundColor: palette.itemBg, borderColor: palette.itemBorder }}>
+            {storedUser ? (
+              <View className="flex-row items-center gap-4">
+                <ProfileAvatar
+                  firstName={storedUser.firstName}
+                  lastName={storedUser.lastName}
+                  size={72}
+                  backgroundColor={palette.accent}
+                  textColor={palette.buttonText}
+                  borderColor={palette.panelBorder}
+                />
+                <View className="flex-1">
+                  <Text className="text-sm font-semibold uppercase tracking-[1px]" style={{ color: palette.accent }}>
+                    {copy.home.savedUserTitle}
+                  </Text>
+                  <Text className="mt-2 text-xl font-bold" style={{ color: textPrimary }}>
+                    {storedUser.firstName} {storedUser.lastName}
+                  </Text>
+                  <Text className="mt-2 text-sm leading-5" style={{ color: textSecondary }}>
+                    {storedUser.email}
+                  </Text>
+                  {storedUser.city ? (
+                    <Text className="mt-2 text-sm leading-5" style={{ color: textMuted }}>
+                      {storedUser.city}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            ) : (
+              <View>
+                <Text className="text-sm font-semibold uppercase tracking-[1px]" style={{ color: palette.accent }}>
+                  {copy.home.noUserTitle}
+                </Text>
+                <Text className="mt-3 text-sm leading-6" style={{ color: textSecondary }}>
+                  {copy.home.noUserBody}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          {isLoading ? (
+            <Text className="mt-6 text-base font-medium" style={{ color: textSecondary }}>
+              {copy.home.loading}
+            </Text>
+          ) : null}
+
+          {isError ? (
+            <Text
+              className="mt-6 text-base font-medium"
+              style={{ color: palette.error }}
+              onPress={() => refetch()}>
+              {copy.home.error}
+            </Text>
+          ) : null}
         </View>
-      ) : null}
-
-      <FlatList
-        data={categories}
-        keyExtractor={(item) => String(item.id)}
-        renderItem={({ item }) => (
-          <View className="mb-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
-            <Text className="text-white text-lg font-semibold">{item.name}</Text>
-
-            <View className="mt-3 flex-row gap-5">
-              <Pressable onPress={() => router.push(`/categories/${item.id}`)}>
-                <Text className="text-emerald-400">Редагувати</Text>
-              </Pressable>
-
-              <Pressable onPress={() => openModal(item.id)}>
-                <Text className="text-red-500">Видалити</Text>
-              </Pressable>
-            </View>
+      }
+      ItemSeparatorComponent={() => <View className="h-3" />}
+      renderItem={({ item, index }) => (
+        <View
+          className="rounded-[26px] border p-5"
+          style={{ backgroundColor: palette.itemBg, borderColor: palette.itemBorder }}>
+          <View className="flex-row items-center justify-between">
+            <View className="h-2.5 w-14 rounded-full" style={{ backgroundColor: index % 2 === 0 ? palette.accent : palette.accentSoft }} />
+            <Text className="text-xs font-semibold uppercase tracking-[1px]" style={{ color: palette.textMuted }}>
+              #{item.id}
+            </Text>
           </View>
-        )}
-      />
 
-      <ConfirmModal
-        visible={modalVisible}
-        onCancel={closeModal}
-        onConfirm={handleDelete}
-        loading={isDeleting}
-      />
-    </View>
+          <Text className="mt-4 text-xl font-bold" style={{ color: textPrimary }}>
+            {item.name}
+          </Text>
+          <Text className="mt-3 text-xs font-semibold uppercase tracking-[1px]" style={{ color: palette.textMuted }}>
+            {copy.home.itemCaption}
+          </Text>
+          <Text className="mt-2 text-sm leading-5" style={{ color: textSecondary }}>
+            {item.imageUrl}
+          </Text>
+        </View>
+      )}
+      ListEmptyComponent={
+        !isLoading && !isError ? (
+          <View
+            className="mt-6 rounded-[26px] border p-5"
+            style={{ backgroundColor: palette.itemBg, borderColor: palette.itemBorder }}>
+            <Text className="text-base font-medium" style={{ color: textMuted }}>
+              {copy.home.empty}
+            </Text>
+          </View>
+        ) : null
+      }
+    />
   );
 }

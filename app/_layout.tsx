@@ -1,35 +1,74 @@
 import "../global.css";
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
 import { Provider } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { store } from '@/store';
+import { useAppLocale, useNavigationTheme } from '@/constants/localization';
+import { AppDispatch, RootState, store } from '@/store';
+import { hydrateStoredUser } from '@/store/user-slice';
+import { loadStoredUserProfile } from '@/utils/user-storage';
 
 export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function RootNavigator() {
+  const dispatch = useDispatch<AppDispatch>();
+  const hydrated = useSelector((state: RootState) => state.user.hydrated);
+  const { palette } = useAppLocale();
+  const navigationTheme = useNavigationTheme();
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const hydrateProfile = async () => {
+      const storedUser = await loadStoredUserProfile();
+
+      if (isMounted) {
+        dispatch(hydrateStoredUser(storedUser));
+      }
+    };
+
+    void hydrateProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [dispatch]);
+
+  if (!hydrated) {
+    return (
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: palette.screenBg }}>
+        <ActivityIndicator color={palette.accent} size="large" />
+        <View className="mt-4">
+          <StatusBar style={palette.statusBarStyle} />
+        </View>
+      </View>
+    );
+  }
 
   return (
+    <ThemeProvider value={navigationTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+      </Stack>
+      <StatusBar style={palette.statusBarStyle} />
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
     <Provider store={store}>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack>
-          <Stack.Screen name="login" options={{ headerShown: false }} />
-          <Stack.Screen name="register" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="categories/[id]"
-            options={{ title: 'Редагувати категорію' }}
-          />
-          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-        </Stack>
-        <StatusBar style="auto" />
-      </ThemeProvider>
+      <RootNavigator />
     </Provider>
   );
 }
